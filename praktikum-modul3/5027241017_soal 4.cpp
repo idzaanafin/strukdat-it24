@@ -1,0 +1,105 @@
+#include <iostream>
+using namespace std;
+
+// Node structure
+class PriorityQueue {
+private:
+    struct PQueueNode {
+        int data;
+        PQueueNode *next;
+        PQueueNode(int value) : data(value), next(nullptr) {}
+    };
+
+    PQueueNode *_top;
+    unsigned _size;
+
+// Methods
+public:
+    PriorityQueue() {
+        _top = nullptr;
+        _size = 0;
+    }
+
+    ~PriorityQueue() {
+        while (!isEmpty()) {
+            pop();
+        }
+    }
+
+    bool isEmpty() {
+        return (_top == nullptr);
+    }
+
+    void push(int value) {
+        PQueueNode *newNode = new PQueueNode(value);
+        _size++;
+
+        if (isEmpty()) {
+            _top = newNode;
+            return;
+        }
+
+        if (value < _top->data) {
+            newNode->next = _top;
+            _top = newNode;
+        } else {
+            PQueueNode *temp = _top;
+            while (temp->next != nullptr && temp->next->data < value) {
+                temp = temp->next;
+            }
+            newNode->next = temp->next;
+            temp->next = newNode;
+        }
+    }
+
+    void pop() {
+        if (!isEmpty()) {
+            PQueueNode *temp = _top;
+            _top = _top->next;
+            delete temp;
+            _size--;
+        }
+    }
+
+    int top() {
+        if (!isEmpty())
+            return _top->data;
+        throw runtime_error("PriorityQueue kosong");
+    }
+
+    unsigned size() {
+        return _size;
+    }
+};
+
+int main() {
+    int n;
+    int a;
+    PriorityQueue pq;
+    cin >> n;
+    for (int i=0;i<n;i++){
+        cin >> a;
+        pq.push(a);
+    }
+
+
+    // cout << pq.size()/2;
+    int max_score=0;
+    for (int i=0;i<n/2;i++){
+        // cout << pq.top();
+        // max_score+=pq.top();
+        pq.pop();
+    }
+    
+    // // for (int i=0;i<n/2;i++){
+    while (!pq.isEmpty()) {
+        max_score+=pq.top();
+        // cout << pq.top();
+        pq.pop();
+    }
+    // cout << max_score << endl;
+    printf("%d",max_score);
+    // puts("");
+
+    return 0;
+}
